@@ -43,6 +43,10 @@ def test_deb(source, temp):
     rejected("--check", result)
     stage = temp / "result"
     subprocess.run(["dpkg-deb", "--raw-extract", result, stage], check=True)
+    control = (stage / "DEBIAN" / "control").read_text()
+    # forky에서는 libcurl3t64-gnutls가 libcurl4-gnutls로 가는 전이 패키지이므로
+    # 실제 라이브러리 이름을 먼저 두어 이미 설치된 경우에도 설정이 실패하지 않게 한다.
+    assert "libcurl4-gnutls | libcurl3t64-gnutls | libcurl3-gnutls" in control
     subprocess.run(["md5sum", "--check", "--quiet", "DEBIAN/md5sums"], cwd=stage, check=True)
     bin_dir = stage / "opt/hnc/hoffice11/Bin"
     for app in ("hwp", "hword", "hcl", "hsl"):
